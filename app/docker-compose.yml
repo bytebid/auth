@@ -1,0 +1,26 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    container_name: soulApp
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_URL: redis://appRedis:6379
+    depends_on:
+      - appRedis
+    restart: unless-stopped
+
+  appRedis:
+    image: redis:8-alpine
+    container_name: appRedis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+
+volumes:
+  redis_data:
